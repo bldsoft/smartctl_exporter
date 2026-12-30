@@ -1,6 +1,9 @@
 ##
 ## Build bin
 ##
+# FROM --platform needs these before the first FROM.
+ARG ARCH="amd64"
+ARG OS="linux"
 FROM golang:1.26-alpine AS build
 
 WORKDIR /app

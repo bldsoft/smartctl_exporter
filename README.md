@@ -193,6 +193,9 @@ make common-docker
 make common-docker-tag-latest
 ```
 
+`make common-docker` tags `setplexapps/tools:smartctl_exporter-v<VERSION>` from `VERSION`.
+That full version tag is what k8s DaemonSets pin.
+
 push
 
 ```bash
