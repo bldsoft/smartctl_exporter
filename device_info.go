@@ -1,3 +1,16 @@
+// Copyright 2025 The Prometheus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 package main
 
 import (
@@ -47,7 +60,7 @@ func getDeviceVendor(device gjson.Result) string {
 
 // devicesHandler returns a http.HandlerFunc for /devices endpoint
 func devicesHandler(collector *SMARTctlManagerCollector) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, _ *http.Request) {
 		collector.mutex.Lock()
 		defer collector.mutex.Unlock()
 
@@ -83,6 +96,8 @@ func devicesHandler(collector *SMARTctlManagerCollector) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(devices)
+		if err := json.NewEncoder(w).Encode(devices); err != nil {
+			collector.logger.Error("Failed to encode /devices response", "err", err)
+		}
 	}
 }

@@ -73,8 +73,8 @@ func readSMARTctlData(logger *slog.Logger, device Device, debugOnly bool) gjson.
 		logger.Warn("S.M.A.R.T. output reading", "err", err, "device", device)
 	}
 	// Accommodate a smartmontools pre-7.3 bug
-	cleaned_out := strings.TrimPrefix(string(out), "  Pending defect count:")
-	return parseJSON(cleaned_out)
+	cleanedOut := strings.TrimPrefix(string(out), "  Pending defect count:")
+	return parseJSON(cleanedOut)
 }
 
 // Get json from smartctl and parse it
