@@ -20,25 +20,22 @@ import (
 func TestBuildDeviceLabel(t *testing.T) {
 	tests := []struct {
 		deviceName    string
-		deviceType    string
+		infoName      string
 		expectedLabel string
 	}{
-		{"/dev/bus/0", "megaraid,1", "bus_0_megaraid_1"},
-		{"/dev/sda", "auto", "sda"},
-		{"/dev/disk/by-id/ata-CT500MX500SSD1_ABCDEFGHIJ", "auto", "ata-CT500MX500SSD1_ABCDEFGHIJ"},
-		// Some cases extracted from smartctl docs. Are these the prettiest?
-		// Probably not. Are they unique enough. Definitely.
-		{"/dev/sg1", "cciss,1", "sg1_cciss_1"},
-		{"/dev/bsg/sssraid0", "sssraid,0,1", "bsg_sssraid0_sssraid_0_1"},
-		{"/dev/cciss/c0d0", "cciss,0", "cciss_c0d0_cciss_0"},
-		{"/dev/sdb", "aacraid,1,0,4", "sdb_aacraid_1_0_4"},
-		{"/dev/twl0", "3ware,1", "twl0_3ware_1"},
+		{"/dev/sda", "/dev/sda", "sda"},
+		{"/dev/sda", "/dev/sda [SAT]", "sda"},
+		{"/dev/nvme0", "/dev/nvme0", "nvme0"},
+		{"/dev/bus/0", "/dev/bus/0 [megaraid_disk_01]", "bus_0_megaraid_disk_01"},
+		{"/dev/sda", "/dev/sda [megaraid_disk_01] [SAT]", "sda_megaraid_disk_01"},
+		{"/dev/sda", "/dev/sda [cciss_disk_01] [SCSI]", "sda_cciss_disk_01"},
+		{"/dev/sdb", "/dev/sdb [cciss_disk_00] [SCSI]", "sdb_cciss_disk_00"},
 	}
 
 	for _, test := range tests {
-		result := buildDeviceLabel(test.deviceName, test.deviceType)
+		result := buildDeviceLabel(test.deviceName, test.infoName)
 		if result != test.expectedLabel {
-			t.Errorf("deviceName=%v deviceType=%v expected=%v result=%v", test.deviceName, test.deviceType, test.expectedLabel, result)
+			t.Errorf("deviceName=%v infoName=%v expected=%v result=%v", test.deviceName, test.infoName, test.expectedLabel, result)
 		}
 	}
 }

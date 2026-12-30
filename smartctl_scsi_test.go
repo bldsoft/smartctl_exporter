@@ -23,6 +23,10 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 		metricWriteTotalUncorrectedErrors,
 		metricDeviceBytesRead,
 		metricDeviceBytesWritten,
+		metricVerifyErrorsCorrectedByRereadsRewrites,
+		metricVerifyErrorsCorrectedByEccFast,
+		metricVerifyErrorsCorrectedByEccDelayed,
+		metricVerifyTotalUncorrectedErrors,
 	}
 
 	tests := []struct {
@@ -64,7 +68,11 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 
 			ch := make(chan prometheus.Metric, 64)
 			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-			smart := NewSMARTctl(logger, data, ch)
+			smart := NewSMARTctl(logger, data, ch, Device{
+				Name:  "/dev/sda",
+				Type:  test.deviceType,
+				Label: "sda",
+			})
 			smart.Collect()
 			close(ch)
 

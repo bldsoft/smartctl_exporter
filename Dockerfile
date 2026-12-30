@@ -1,7 +1,7 @@
 ##
 ## Build bin
 ##
-FROM golang:1.22-alpine AS build
+FROM golang:1.26-alpine AS build
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ RUN make common-build
 ##
 ARG ARCH="amd64"
 ARG OS="linux"
-FROM alpine:3
+FROM --platform=${OS}/${ARCH} alpine:3
 LABEL maintainer="The Prometheus Authors <prometheus-developers@googlegroups.com>"
 
 RUN apk add --no-cache smartmontools cciss_vol_status
