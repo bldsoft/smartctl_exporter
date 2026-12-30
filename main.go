@@ -164,8 +164,8 @@ func deduplicateDevices(logger *slog.Logger, devices []Device) []Device {
 			continue
 		}
 
-		// Skip devices without SMART attributes
-		if !json.Get("ata_smart_attributes").Exists() && !json.Get("nvme_smart_health_information_log").Exists() {
+		// Keep ATA, NVMe, and SCSI/SAS disks that expose health data
+		if !deviceHasHealthData(json) {
 			continue
 		}
 

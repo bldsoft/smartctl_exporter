@@ -15,6 +15,14 @@ func getDeviceModel(device gjson.Result) string {
 	return model
 }
 
+func deviceHasHealthData(device gjson.Result) bool {
+	return device.Get("ata_smart_attributes").Exists() ||
+		device.Get("nvme_smart_health_information_log").Exists() ||
+		device.Get("smart_status").Exists() ||
+		device.Get("scsi_error_counter_log").Exists() ||
+		device.Get("scsi_grown_defect_list").Exists()
+}
+
 func getDeviceVendor(device gjson.Result) string {
 	// Check vendor fields in order, use the first one that exists
 	// This is to ensure compatibility with different smartctl versions and formats
