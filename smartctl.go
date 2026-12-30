@@ -159,8 +159,8 @@ func (smart *SMARTctl) Collect() {
 		smart.mineNvmeBytesRead()
 		smart.mineNvmeBytesWritten()
 	}
-	// SCSI, SAS
-	if smart.device.interface_ == "scsi" {
+	// SCSI, SAS. RAID members report protocol SCSI with type cciss or megaraid,N.
+	if smart.device.interface_ == "scsi" || smart.device.protocol == "SCSI" {
 		smart.mineSCSIGrownDefectList()
 		smart.mineSCSIErrorCounterLog()
 		smart.mineSCSIBytesRead()
