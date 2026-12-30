@@ -39,6 +39,7 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 		metricVerifyErrorsCorrectedByEccFast,
 		metricVerifyErrorsCorrectedByEccDelayed,
 		metricVerifyTotalUncorrectedErrors,
+		metricSCSIUsedEnduranceIndicator,
 	}
 
 	tests := []struct {
@@ -60,6 +61,7 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 			data := gjson.Parse(fmt.Sprintf(`{
 				"device": {"name": "/dev/sda", "info_name": "/dev/sda", "type": %q, "protocol": %q},
 				"scsi_grown_defect_list": 6,
+				"scsi_percentage_used_endurance_indicator": 3,
 				"scsi_error_counter_log": {
 					"read": {
 						"errors_corrected_by_rereads_rewrites": 1,
@@ -74,6 +76,12 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 						"errors_corrected_by_eccdelayed": 7,
 						"total_uncorrected_errors": 8,
 						"gigabytes_processed": "25.5"
+					},
+					"verify": {
+						"errors_corrected_by_rereads_rewrites": 9,
+						"errors_corrected_by_eccfast": 10,
+						"errors_corrected_by_eccdelayed": 11,
+						"total_uncorrected_errors": 12
 					}
 				}
 			}`, test.deviceType, test.protocol))
@@ -98,5 +106,59 @@ func TestCollectSCSIMetricsForRAIDMembers(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDescribeIncludesCollectedSCSIMetrics(t *testing.T) {
+	descCh := make(chan *prometheus.Desc, 128)
+	(&SMARTctlManagerCollector{}).Describe(descCh)
+	close(descCh)
+
+	described := make(map[*prometheus.Desc]bool)
+	for desc := range descCh {
+		described[desc] = true
+	}
+
+	data := gjson.Parse(`{
+		"device": {"name": "/dev/sda", "info_name": "/dev/sda [cciss_disk_00] [SCSI]", "type": "cciss", "protocol": "SCSI"},
+		"scsi_grown_defect_list": 6,
+		"scsi_percentage_used_endurance_indicator": 3,
+		"scsi_error_counter_log": {
+			"read": {
+				"errors_corrected_by_rereads_rewrites": 1,
+				"errors_corrected_by_eccfast": 2,
+				"errors_corrected_by_eccdelayed": 3,
+				"total_uncorrected_errors": 4,
+				"gigabytes_processed": "42.5"
+			},
+			"write": {
+				"errors_corrected_by_rereads_rewrites": 5,
+				"errors_corrected_by_eccfast": 6,
+				"errors_corrected_by_eccdelayed": 7,
+				"total_uncorrected_errors": 8,
+				"gigabytes_processed": "25.5"
+			},
+			"verify": {
+				"errors_corrected_by_rereads_rewrites": 9,
+				"errors_corrected_by_eccfast": 10,
+				"errors_corrected_by_eccdelayed": 11,
+				"total_uncorrected_errors": 12
+			}
+		}
+	}`)
+
+	ch := make(chan prometheus.Metric, 64)
+	smart := NewSMARTctl(slog.New(slog.DiscardHandler), data, ch, Device{
+		Name:  "/dev/sda",
+		Type:  "cciss",
+		Label: "sda_cciss_disk_00",
+	})
+	smart.Collect()
+	close(ch)
+
+	for metric := range ch {
+		if !described[metric.Desc()] {
+			t.Errorf("collected metric %s is missing from Describe()", metric.Desc())
+		}
 	}
 }

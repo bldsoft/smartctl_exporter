@@ -1,3 +1,7 @@
+## 0.15.2 / 2026-12-30
+
+* [BUGFIX] Register SCSI verify and endurance metrics so `/metrics` no longer fails on RAID hosts
+
 ## 0.15.1 / 2026-12-30
 
 * [CHANGE] Sync with upstream 0.15.0
